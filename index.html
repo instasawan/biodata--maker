@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Marriage Biodata Maker</title>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      font-family:Arial;
+      background:#f5f7fb;
+    }
+
+    /* HEADER (TRUST BUILD) */
+    .header{
+      background:linear-gradient(135deg,#6a11cb,#2575fc);
+      color:white;
+      text-align:center;
+      padding:25px;
+    }
+
+    .header h1{
+      margin:0;
+      font-size:24px;
+    }
+
+    .header p{
+      margin:5px 0 0;
+      font-size:13px;
+      opacity:0.9;
+    }
+
+    /* LAYOUT */
+    .wrap{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:20px;
+      padding:20px;
+    }
+
+    /* FORM CARD */
+    .card{
+      background:white;
+      width:320px;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      margin:6px 0;
+      border:1px solid #ddd;
+      border-radius:6px;
+    }
+
+    button{
+      width:100%;
+      padding:10px;
+      margin-top:8px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .btn-blue{background:#2575fc;color:white;}
+    .btn-green{background:#00c853;color:white;}
+    .btn-gold{background:#f1c40f;color:black;}
+
+    /* OUTPUT */
+    #output{
+      max-width:700px;
+      margin:20px auto;
+      background:white;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .photo{
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      object-fit:cover;
+      border:2px solid black;
+    }
+
+    /* OFFER BADGE */
+    .badge{
+      display:inline-block;
+      background:#f1c40f;
+      padding:5px 10px;
+      border-radius:5px;
+      font-size:12px;
+      font-weight:bold;
+    }
+
+    /* FOOTER TRUST */
+    .footer{
+      text-align:center;
+      font-size:12px;
+      color:gray;
+      padding:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>💍 Marriage Biodata Maker</h1>
+  <p>Professional Biodata in 1 Click | Trusted by Users</p>
+</div>
+
+<div class="wrap">
+
+  <!-- FORM -->
+  <div class="card">
+
+    <span class="badge">🔥 ₹39 Offer Today Only</span>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="number" id="age" placeholder="Age">
+    <input type="text" id="edu" placeholder="Education">
+    <input type="text" id="occ" placeholder="Occupation">
+    <input type="text" id="contact" placeholder="Contact">
+    <input type="file" id="photo">
+
+    <button class="btn-blue" onclick="generate()">Generate Biodata</button>
+
+  </div>
+
+</div>
+
+<div id="output">Preview Will Appear Here</div>
+
+<button onclick="downloadPDF()">Download PDF</button>
+<button class="btn-green" onclick="pay()">🔥 Unlock Premium ₹39</button>
+
+<script>
+
+let img="";
+
+// GENERATE
+function generate(){
+
+  let name=document.getElementById("name").value;
+  let age=document.getElementById("age").value;
+  let edu=document.getElementById("edu").value;
+  let occ=document.getElementById("occ").value;
+  let contact=document.getElementById("contact").value;
+  let file=document.getElementById("photo").files[0];
+
+  function render(){
+    document.getElementById("output").innerHTML=`
+      <div style="border:2px solid black;padding:20px;text-align:center;">
+        
+        <h2>MARRIAGE BIODATA</h2>
+
+        <img src="${img || 'https://via.placeholder.com/120'}" class="photo">
+
+        <p><b>Name:</b> ${name}</p>
+        <p><b>Age:</b> ${age}</p>
+        <p><b>Education:</b> ${edu}</p>
+        <p><b>Occupation:</b> ${occ}</p>
+        <p><b>Contact:</b> ${contact}</p>
+
+      </div>
+    `;
+  }
+
+  if(file){
+    let r=new FileReader();
+    r.onload=e=>{
+      img=e.target.result;
+      render();
+    }
+    r.readAsDataURL(file);
+  } else render();
+}
+
+// PDF (FIXED QUALITY)
+function downloadPDF(){
+
+  let el=document.getElementById("output");
+
+  if(!el.innerText.trim()){
+    alert("Pehle generate karo 👍");
+    return;
+  }
+
+  html2pdf().set({
+    margin:0.2,
+    filename:'biodata.pdf',
+    image:{type:'jpeg',quality:1},
+    html2canvas:{scale:4,useCORS:true},
+    jsPDF:{unit:'in',format:'a4',orientation:'portrait'}
+  }).from(el).save();
+}
+
+// PAYMENT
+function pay(){
+
+  var options={
+    key:"YOUR_RAZORPAY_KEY",
+    amount:39*100,
+    currency:"INR",
+    name:"Marriage Biodata Maker",
+
+    handler:function(){
+      alert("🎉 Premium Activated!");
+    }
+  };
+
+  new Razorpay(options).open();
+}
+
+</script>
+
+<div class="footer">
+  Trusted Biodata Maker | Fast • Secure • Professional
+</div>
+
+</body>
+</html>
